@@ -105,3 +105,69 @@ def delete_customer(customer_id):
     connection.close()
 
 
+def create_interactions_table():
+
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS interactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL,
+            interaction_type TEXT NOT NULL,
+            description TEXT,
+            interaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (customer_id) REFERENCES customers(id)
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
+def add_interaction(customer_id, interaction_type, description):
+
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO interactions (
+            customer_id,
+            interaction_type,
+            description
+        )
+        VALUES (?, ?, ?)
+    """, (customer_id, interaction_type, description))
+
+    connection.commit()
+    connection.close()
+
+def get_interactions(customer_id):
+
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT * FROM interactions
+        WHERE customer_id = ?
+        ORDER BY interaction_date DESC
+    """, (customer_id,))
+
+    interactions = cursor.fetchall()
+
+    connection.close()
+
+    return interactions
+
+def delete_interaction(interaction_id):
+
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM interactions
+        WHERE id = ?
+    """, (interaction_id,))
+
+    connection.commit()
+    connection.close()
+
